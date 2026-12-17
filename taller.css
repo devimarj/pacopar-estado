@@ -1,0 +1,50 @@
+.taller {
+  display: block;
+  width: min(100%, 480px);
+  height: auto;
+  margin: 0 auto;
+}
+.taller .baile {
+  transform-origin: 50% 52%;
+  animation: baile 5.2s ease-in-out infinite;
+}
+.taller .logo,
+.taller .mantemento {
+  opacity: 0;
+  transition: opacity .55s ease-in-out;
+}
+.taller .visible { opacity: 1; }
+.taller.en-mantemento .logo { opacity: 0; }
+
+.taller .cartel { animation: cartel 5.2s ease-in-out infinite; }
+.taller .velero { animation: velero 5.2s ease-in-out infinite; }
+.taller .estela { animation: estela 5.2s ease-in-out infinite; }
+.taller .izquierdo { animation: herramienta 5.2s ease-in-out infinite; }
+.taller .derecho { animation: herramienta 5.2s -2.6s ease-in-out infinite; }
+
+@keyframes baile {
+  0%, 100% { transform: translate(-4px, 0) rotate(-1.35deg); }
+  25%, 75% { transform: translate(0, -7px); }
+  50% { transform: translate(4px, 0) rotate(1.35deg); }
+}
+@keyframes cartel {
+  0%, 100% { transform: rotate(1.7deg); }
+  50% { transform: rotate(-1.7deg); }
+}
+@keyframes velero {
+  0%, 100% { transform: translateX(-14px) rotate(-5deg); }
+  50% { transform: translateX(14px) rotate(5deg); }
+}
+@keyframes estela {
+  0%, 100% { opacity: .6; transform: scaleX(.85); }
+  50% { opacity: .85; transform: scaleX(1.08); }
+}
+@keyframes herramienta {
+  0%, 100% { transform: translateY(14px) rotate(-15deg); }
+  50% { transform: translateY(-14px) rotate(15deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .taller * { animation: none !important; transition: none !important; }
+  [data-frases] * { animation: none !important; transition: none !important; }
+}

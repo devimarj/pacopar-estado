@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="gl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pacopar · 404</title>
+  <!-- La 404 de estado.pacopar.es (GitHub Pages la sirve en cualquier ruta que no exista): rutas desde la raíz.
+       La publica estado/publicar.sh. -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0C3654">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/icono-180.png">
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; color: #e1fff1; }
+    body {
+      margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center;
+      background: #0c3654 url(/fondo.png) center / cover no-repeat; text-align: center;
+    }
+    main { padding: 1.5rem; max-width: 30rem; }
+    .num {
+      margin: 0; font-size: clamp(4.5rem, 22vw, 8rem); font-weight: 900; line-height: 1; color: #e1fff1;
+      text-shadow: 0 .06em 0 #55eac3, 0 .12em 0 #009688, 0 .16em 0 #0c3654;
+    }
+    h1 { margin: 1.2rem 0 .2rem; font-size: 1.3rem; }
+    p { margin: 0 0 .25rem; }
+    #es, #es:target ~ #gl { display: none; }
+    #es:target { display: block; }
+    .lingua { position: absolute; top: .65rem; right: .65rem; font-size: .75rem; }
+    nav { margin-top: 1.2rem; }
+    a { display: inline-block; padding: .5rem .7rem; color: #b2ffe8; text-underline-offset: .2em; font-weight: 650; }
+    a:focus-visible { outline: 2px solid #b2ffe8; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="num" aria-hidden="true">404</p>
+    <div id="es" lang="es">
+      <a class="lingua" href="#gl" lang="gl">En galego</a>
+      <h1>Por aquí no hay página</h1>
+      <nav>
+        <a href="/">Cómo va Pacopar</a>
+        <a href="https://pacopar.es/">Ir a Pacopar</a>
+      </nav>
+    </div>
+    <div id="gl">
+      <a class="lingua" href="#es" lang="es">En castellano</a>
+      <h1>Por aquí non hai páxina</h1>
+      <nav>
+        <a href="/">Como vai Pacopar</a>
+        <a href="https://pacopar.es/">Ir a Pacopar</a>
+      </nav>
+    </div>
+  </main>
+</body>
+</html>

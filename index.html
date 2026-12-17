@@ -1,20 +1,294 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="gl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Estado de Pacopar</title>
-<style>
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0C3654; color: #E0FCF1;
-         font: 1.1rem/1.5 system-ui, sans-serif; text-align: center; padding: 1rem; box-sizing: border-box; }
-  .es { opacity: .75; font-size: .95rem; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- En pacopar.es, Caddy la sirve en lugar de cualquier página que falle: sus ficheros, con ruta absoluta en
+       . estado/publicar.sh quita ese prefijo y cambia la línea de data-estado para
+       estado.pacopar.es (acceso/README.md, estado/README.md) -->
+  <title data-es="Cómo va Pacopar">Como vai Pacopar</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0C3654">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
+  <link rel="apple-touch-icon" href="icono-180.png">
+  <meta name="description" content="Se Pacopar vai, cando parou e os avisos">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Pacopar">
+  <meta property="og:locale" content="gl_ES">
+  <meta property="og:title" content="Como vai Pacopar">
+  <meta property="og:description" content="Se Pacopar vai, cando parou e os avisos">
+  <meta property="og:url" content="https://estado.pacopar.es/">
+  <meta property="og:image" content="https://estado.pacopar.es/compartir.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <link rel="stylesheet" href="fran.css">
+  <script defer src="lingua.js"></script>
+  <script defer src="frases.js"></script>
+  <script defer src="fran.js"></script>
+  <link rel="stylesheet" href="taller.css">
+  <script defer src="logos.js"></script>
+  <script defer src="taller.js"></script>
+  <link rel="stylesheet" href="extras.css">
+  <script defer src="extras.js"></script>
+  <script defer src="xogo.js"></script>
+  <script defer src="estado.js"></script>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; color: #e1fff1; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: safe center;
+      background: linear-gradient(180deg, var(--ceo-arriba, #0c365400) 0%, var(--ceo-abaixo, #0c3654) 48%),
+                  #0c3654 url(fondo.png) center / cover no-repeat;
+    }
+    main {
+      box-sizing: border-box;
+      width: min(100%, 41rem);
+      padding: clamp(.85rem, 3dvh, 1.5rem) clamp(1rem, 4vw, 2.5rem);
+      text-align: center;
+    }
+    .taller {
+      width: min(100%, 440px);
+      transition: width .32s ease;
+    }
+    h1 { margin: 0 0 .45rem; color: #93f4d9; font-size: 1.05rem; font-weight: 650; }
+    aside {
+      border-top: 1px solid #9bdbd66b;
+      max-width: 28rem;
+      margin: 1rem auto 0;
+      padding-top: .65rem;
+      font-size: .92rem;
+    }
+    [data-estado] { margin: .4rem 0; font-size: .82rem; line-height: 1.25; }
+    aside p { margin: 0 0 .22rem; }
+    #lingua { position: absolute; top: .65rem; right: .65rem; z-index: 2; font-size: .75rem; }
+    a { display: inline-block; padding: .5rem; color: #b2ffe8; text-underline-offset: .2em; }
+    a:focus-visible { outline: 2px solid #b2ffe8; outline-offset: 3px; }
+
+    .objetos { pointer-events: none; }
+    .objetos use { transform-box: fill-box; transform-origin: center; }
+    .objetos .aspas { transform-origin: center; transform-box: fill-box; animation: aspas .48s linear infinite; }
+    @keyframes aspas { to { transform: rotate(1turn); } }
+    .fran-asoma, .fran-corre { pointer-events: none; }
+    .fran-asoma { position: fixed; width: clamp(58px, 12vw, 124px); z-index: 1; }
+    .fran-corre { position: absolute; width: 43px; height: 58px; left: 0; top: 111px; }
+    .xogo-palabra { display: flex; gap: .09em; font-weight: 800; font-size: clamp(.65rem, 3.2vw, 1rem); color: #86acae; }
+    .xogo-palabra .recogida { color: #55eac3; text-shadow: 0 0 .45em #55eac3; }
+    @media (prefers-reduced-motion: reduce) {
+      .objetos .aspas { animation: none; }
+      .fran-asoma, .fran-corre { display: none; }
+    }
+
+    .xogo-boton {
+      background: #0c3654;
+      color: #e1fff1;
+      border: 1px solid #9bdbd6;
+      border-radius: .65rem;
+      padding: .38rem .8rem;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .xogo-boton:hover { background: #155069; }
+    .xogo-boton:focus-visible, #xogo canvas:focus-visible {
+      outline: 2px solid #55eac3;
+      outline-offset: 3px;
+    }
+    .xogo-accesos { margin-top: .8rem; }
+    #xogo {
+      margin-top: 1rem;
+      padding: .65rem;
+      border: 1px solid #9bdbd677;
+      border-radius: 1rem;
+      background: #092b44;
+    }
+    .xogo-barra {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .45rem;
+      margin-bottom: .65rem;
+    }
+    .xogo-marca { display: grid; text-align: left; font-size: .72rem; color: #b7e5df; }
+    .xogo-marca output { color: #55eac3; font: 700 1.15rem/1.1 system-ui; font-variant-numeric: tabular-nums; }
+    .xogo-pista { position: relative; }
+    #xogo canvas {
+      display: block;
+      width: 100%;
+      height: 190px;
+      border-radius: .55rem;
+      touch-action: none;
+      user-select: none;
+      background: #e1fff1;
+    }
+    .xogo-capa {
+      position: absolute;
+      inset: .72rem auto auto 50%;
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: calc(100% - 1.4rem);
+      padding: .45rem .7rem;
+      box-sizing: border-box;
+      border-radius: .55rem;
+      background: #0c3654;
+      color: #e1fff1;
+      font-size: .8rem;
+      pointer-events: none;
+    }
+    .xogo-capa p { margin: 0; }
+    .xogo-fin {
+      inset: 50% auto auto 50%;
+      transform: translate(-50%, -50%);
+      border: 1px solid #9bdbd6;
+      pointer-events: auto;
+    }
+    .xogo-fin .xogo-boton { margin-top: .45rem; }
+    @media (min-width: 700px) and (max-height: 780px) {
+      body:not(.en-xogo) .taller { width: min(100%, 380px); }
+      body:not(.en-xogo) [data-frases] span { font-size: 1.65rem; }
+    }
+
+    body.en-xogo { min-height: 100dvh; }
+    .en-xogo .taller { width: min(100%, 250px, 42dvh); }
+    .en-xogo :is(.velero, .estela, .objetos, #fran, .xogo-accesos, [data-estado]) { display: none; }
+    .en-xogo [data-frases] span {
+      font-size: .78rem;
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .en-xogo main {
+      display: flex;
+      flex-direction: column;
+      max-height: 100dvh;
+    }
+    .en-xogo main > :not(#xogo), .en-xogo .xogo-barra { flex-shrink: 0; }
+    .en-xogo #xogo:not([hidden]) {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      margin-top: .65rem;
+    }
+    .en-xogo .xogo-pista { min-height: 0; height: 190px; }
+    .en-xogo #xogo canvas { height: 100%; }
+    .en-xogo aside { box-sizing: border-box; width: 100%; }
+    .en-xogo aside { margin-top: .75rem; padding-top: .5rem; font-size: .78rem; }
+    @media (prefers-reduced-motion: reduce) {
+      .taller { transition: none; }
+    }
+    /* El estado (estado.js marca <body data-pacopar>). En estado.pacopar.es (body.en-estado), con Pacopar
+       funcionando, fuera el cartel y lo de «no está disponible», y el enlace para entrar */
+    [data-estado] p { margin: 0 0 .22rem; }
+    .estado-nota { font-weight: 650; color: #ffe08a; }
+    .estado-funciona { color: #55eac3; font-weight: 650; }
+    .estado-aviso { color: #ffe08a; }
+    .estado-caidas { list-style: none; margin: .2rem 0 .4rem; padding: 0; }
+    .ir-pacopar, .en-estado .ir-estado { display: none; }
+    [data-pacopar="funciona"] .ir-pacopar { display: inline-block; font-weight: 650; }
+    [data-pacopar="funciona"] :is(.cartel, #fran, [data-frases]) { display: none; }
+    /* En estado.pacopar.es, el cartel y Franpar solo si se sabe que está parado (no mientras carga ni si no se sabe) */
+    .en-estado:not([data-pacopar="mantemento"], [data-pacopar="caido"]) :is(.cartel, #fran, [data-frases]) { display: none; }
+    /* La línea fija, solo mientras no se sabe el estado (luego lo dice estado.js) y nunca en estado.pacopar.es */
+    :is([data-pacopar], .en-estado) .sen-servizo { display: none; }
+  </style>
 </head>
-<body>
-<main>
-  <h1>Pacopar</h1>
-  <p>Páxina de estado en preparación.</p>
-  <p class="es" lang="es">Página de estado en preparación.</p>
-</main>
+<body class="en-estado">
+  <button id="lingua" class="xogo-boton" type="button" lang="es" hidden>Castellano</button>
+  <div class="ceo-noite" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <main>
+    <svg class="taller" viewBox="0 0 480 380" width="480" height="380" role="group" aria-labelledby="taller-titulo" data-taller="a">
+  <title id="taller-titulo" data-es="Pacopar · En pausa">Pacopar · Un intre</title>
+  <defs class="logos"></defs>
+<g transform="translate(240 246)"><g class="cartel">
+    <path d="M-151-76L-104 4M151-76L104 4" fill="none" stroke="#0C3654" stroke-width="5"/>
+    <path d="M-151-76L-104 4M151-76L104 4" fill="none" stroke="#55EAC3" stroke-width="2"/>
+    <rect x="-123" y="6" width="246" height="52" rx="14" fill="#009688" stroke="#0C3654" stroke-width="5"/>
+    <rect x="-123" y="1" width="246" height="52" rx="14" fill="#55EAC3" stroke="#0C3654" stroke-width="5"/>
+    <text x="0" y="34" text-anchor="middle" fill="#0C3654" font-family="system-ui, sans-serif"
+          font-size="21" font-weight="850" aria-hidden="true" data-es="EN PAUSA">UN INTRE</text>
+</g></g>
+  <svg class="pista" x="48" y="12" width="384" height="220" viewBox="-32 -47 1070 640" overflow="visible">
+    <g class="baile"><use class="logo visible" href="#logo-marea"/><use class="logo"/>
+      <foreignObject x="404" y="-43" width="192" height="164">
+        <button id="estrela-logo" type="button" aria-label="Fai saltar a estrela" data-es-label="Haz saltar la estrella"></button>
+      </foreignObject>
+    </g>
+  </svg>
+<g transform="translate(240 344) scale(1)"><g class="estela"><path xmlns="http://www.w3.org/2000/svg" d="M-39 16q10-3 20 0t20 0t20 0t20 0" fill="none" stroke="#9BDBD6" stroke-width="2" stroke-linecap="round" /></g></g>
+<g transform="translate(240 342) scale(1)"><g class="velero"><path xmlns="http://www.w3.org/2000/svg" d="M-25 1H25L17 11Q15 13 10 13H-13Q-18 13-21 8Z" fill="#55EAC3" />
+      <path xmlns="http://www.w3.org/2000/svg" d="M-2-29V-4H-20Z" fill="#E1FFF1" />
+      <path xmlns="http://www.w3.org/2000/svg" d="M3-23L18-4H3Z" fill="#9BDBD6" />
+    </g></g>
+<g aria-hidden="true" class="objetos">
+  <g transform="translate(41 235)"><use/><use/></g>
+  <g transform="translate(439 235)"><use/><use/></g>
+</g>
+</svg>
+    <section aria-labelledby="fran">
+      <h1 id="fran">Franpar está…</h1>
+      <div data-frases></div>
+      <div class="xogo-accesos">
+        <button id="abrir-xogo" class="xogo-boton" type="button" aria-controls="xogo" aria-expanded="false" data-es="¿Jugamos?">Xogamos?
+        </button>
+        <button id="abrir-rj45" class="xogo-boton" type="button" aria-controls="rj45" aria-expanded="false">Crimpar un RJ45</button>
+      </div>
+    </section>
+    <section id="xogo" aria-label="Xogo da estrela" data-es-label="Juego de la estrella" hidden>
+      <div class="xogo-barra">
+        <label class="xogo-marca" for="puntos-xogo">
+          <span data-es="Distancia">Distancia</span><output id="puntos-xogo" aria-live="off">0</output>
+        </label>
+        <label class="xogo-marca" for="record-xogo">
+          <span data-es="Récord">Récord</span><output id="record-xogo" aria-live="off">0</output>
+        </label>
+        <div class="xogo-palabra" role="img" aria-label="PACOPAR · 0/7"></div>
+        <button id="pechar-xogo" class="xogo-boton" type="button" data-es="Salir">Saír</button>
+      </div>
+      <div class="xogo-pista">
+        <canvas tabindex="0" aria-label="Pista da estrela" data-es-label="Pista de la estrella"
+                aria-describedby="mensaxe-xogo"></canvas>
+        <div id="mensaxe-xogo" class="xogo-capa">
+          <p data-es="Toca o dale al espacio para saltar">Toca ou dálle ao espazo para saltar</p>
+        </div>
+        <div id="repetir-xogo" class="xogo-capa xogo-fin" hidden>
+          <p data-es="¡Uy, te la pegaste!">Ui, esnafráchete!</p>
+          <button class="xogo-boton" type="button" data-es="¡Otra!">Outra!</button>
+        </div>
+      </div>
+    </section>
+    <section id="rj45" aria-label="Crimpar un RJ45" data-es-label="Crimpar un RJ45" hidden>
+      <div class="xogo-barra">
+        <label class="xogo-marca" for="tempo-rj45"><span data-es="Tiempo">Tempo</span><output id="tempo-rj45" aria-live="off">0,0 s</output></label>
+        <label class="xogo-marca" for="mellor-rj45"><span data-es="Récord">Récord</span><output id="mellor-rj45" aria-live="off">—</output></label>
+        <button id="pechar-rj45" class="xogo-boton" type="button" data-es="Salir">Saír</button>
+      </div>
+      <p id="instrucions-rj45" data-es="Arrastra los hilos o toca dos para cambiarlos de sitio.">Arrastra os fíos ou toca dous para cambialos de sitio.</p>
+      <div class="rj45-fios" role="group" aria-labelledby="instrucions-rj45"></div>
+      <div class="rj45-ferramenta" aria-hidden="true">
+        <svg viewBox="0 0 110 64">
+          <g class="rj45-maxila"><path d="M92 13H29v9h35l13 11h30V23Z"/></g>
+          <path d="M29 43h37l13-10h28v10L92 53H29Z"/>
+          <use href="#objeto-2" x="48" y="34"/>
+          <circle cx="87" cy="33" r="4" fill="#e1fff1"/>
+        </svg>
+      </div>
+      <p id="resultado-rj45" role="status"></p>
+      <div class="rj45-accions">
+        <button id="crimpar" class="xogo-boton" type="button">Crimpar</button>
+        <button id="axuda-rj45" class="xogo-boton" type="button" aria-controls="orde-rj45" aria-expanded="false" data-es="Ver la chuleta">Ver a chuleta</button>
+      </div>
+      <p id="orde-rj45" hidden data-es="T568B · Blanco-naranja, naranja, blanco-verde, azul, blanco-azul, verde, blanco-marrón, marrón.">T568B · Branco-laranxa, laranxa, branco-verde, azul, branco-azul, verde, branco-marrón, marrón.</p>
+    </section>
+    <aside aria-label="Como vai Pacopar" data-es-label="Cómo va Pacopar">
+      <p class="sen-servizo" data-es="Pacopar está parado un rato">Pacopar está parado un intre</p>
+      <section data-estado hidden data-modo="completo" data-directo="https://pacopar.es/status.php" data-historial="https://raw.githubusercontent.com/devimarj/pacopar-estado/main/datos/historial.json" data-nota="https://raw.githubusercontent.com/devimarj/pacopar-estado/main/nota.txt"></section>
+      <a class="ir-estado" href="https://estado.pacopar.es" data-es="Cómo va Pacopar">Como vai Pacopar</a>
+      <a class="ir-pacopar" href="https://pacopar.es/" data-es="Ir a Pacopar">Ir a Pacopar</a>
+    </aside>
+  </main>
 </body>
 </html>

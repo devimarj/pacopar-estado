@@ -1,0 +1,3 @@
+# Aviso que sale arriba en estado.pacopar.es y en la página de espera: una línea «galego | castellano».
+# Las que empiezan por # no salen. Es público: nada de viajes, horarios ni datos de nadie. Ejemplo (sin el #):
+# Pacopar apágase o sábado pola mañá para cambiar un disco | Pacopar se apaga el sábado por la mañana para cambiar un disco

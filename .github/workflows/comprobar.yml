@@ -1,0 +1,35 @@
+# La comprobación de Pacopar (estado/README.md). Va a .github/workflows/comprobar.yml de devimarj/pacopar-estado.
+# Cada 5 minutos (el cron de GitHub se retrasa y a veces se salta pasadas: se ve con 5-15 min de margen) mira
+# status.php y, si cambia el estado o toca el latido diario, hace commit de datos/historial.json. La página lo lee de
+# raw.githubusercontent.com: los commits con GITHUB_TOKEN no vuelven a construir GitHub Pages.
+name: comprobar
+on:
+  schedule:
+    - cron: "3-58/5 * * * *"   # fuera del minuto 0, el que más se retrasa
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: comprobar
+  cancel-in-progress: false
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Mirar pacopar.es
+        run: python3 -I .github/comprobar.py datos/historial.json
+      - name: Guardar el cambio
+        run: |
+          git add datos/historial.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Estado: $(python3 -I -c 'import json; h=json.load(open("datos/historial.json")); print(h["estado"], h["comprobado"])')"
+          # Si mientras tanto se publicó la página desde el taller, encima de eso (sin forzar nunca)
+          for i in 1 2 3; do
+            git pull -q --rebase && git push -q && exit 0
+            sleep $((i * 5))
+          done
+          echo "no se pudo subir el cambio de estado" >&2; exit 1
