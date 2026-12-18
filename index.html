@@ -74,14 +74,13 @@
     .objetos use { transform-box: fill-box; transform-origin: center; }
     .objetos .aspas { transform-origin: center; transform-box: fill-box; animation: aspas .48s linear infinite; }
     @keyframes aspas { to { transform: rotate(1turn); } }
-    .fran-asoma, .fran-corre { pointer-events: none; }
+    .fran-asoma { pointer-events: none; }
     .fran-asoma { position: fixed; width: clamp(58px, 12vw, 124px); z-index: 1; }
-    .fran-corre { position: absolute; width: 43px; height: 58px; left: 0; top: 111px; }
     .xogo-palabra { display: flex; gap: .09em; font-weight: 800; font-size: clamp(.65rem, 3.2vw, 1rem); color: #86acae; }
     .xogo-palabra .recogida { color: #55eac3; text-shadow: 0 0 .45em #55eac3; }
     @media (prefers-reduced-motion: reduce) {
       .objetos .aspas { animation: none; }
-      .fran-asoma, .fran-corre { display: none; }
+      .fran-asoma { display: none; }
     }
 
     .xogo-boton {
@@ -175,8 +174,25 @@
       min-height: 0;
       margin-top: .65rem;
     }
-    .en-xogo .xogo-pista { min-height: 0; height: 190px; }
-    .en-xogo #xogo canvas { height: 100%; }
+    /* El juego de la estrella, a página completa (el del RJ45 sigue en su recuadro) */
+    body.xogo-cheo { overflow: hidden; }
+    .xogo-cheo main > :not(#xogo), .xogo-cheo #lingua { display: none; }
+    .xogo-cheo #xogo:not([hidden]) {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+    }
+    .xogo-cheo #xogo .xogo-barra { margin: 0; padding: .55rem clamp(.65rem, 3vw, 1.5rem); }
+    .xogo-cheo .xogo-barra > :not(button) { transition: opacity .12s; }
+    .xogo-cheo .sen-luz .xogo-barra > :not(button) { opacity: .35; } /* Saír, siempre a la vista */
+    .xogo-cheo .xogo-pista { flex: 1; min-height: 0; overflow: hidden; }
+    .xogo-cheo #xogo canvas { position: absolute; inset: 0; height: 100%; border-radius: 0; }
+    .xogo-cheo #xogo canvas:focus-visible { outline: none; } /* llena la pantalla: el marco sobra */
+    .xogo-cheo .xogo-capa { font-size: clamp(.9rem, 2.2vmin, 1.3rem); }
     .en-xogo aside { box-sizing: border-box; width: 100%; }
     .en-xogo aside { margin-top: .75rem; padding-top: .5rem; font-size: .78rem; }
     @media (prefers-reduced-motion: reduce) {
@@ -297,6 +313,7 @@
         <div id="mensaxe-xogo" class="xogo-capa">
           <p data-es="Toca o dale al espacio para saltar">Toca ou dálle ao espazo para saltar</p>
         </div>
+        <div id="aviso-xogo" class="xogo-capa" aria-hidden="true" hidden></div>
         <div id="repetir-xogo" class="xogo-capa xogo-fin" hidden>
           <p data-es="¡Uy, te la pegaste!">Ui, esnafráchete!</p>
           <button class="xogo-boton" type="button" data-es="¡Otra!">Outra!</button>
