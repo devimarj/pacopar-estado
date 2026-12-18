@@ -9,7 +9,11 @@
   border-radius: 2rem;
   padding: 0;
   cursor: pointer;
+  /* Sin el recuadro que pinta el móvil al tocar (como la estrella del logo); el foco con teclado sigue abajo */
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
+.foguete-boton:focus:not(:focus-visible) { outline: none; }
 .foguete-boton svg { display: block; }
 .foguete-boton:focus-visible { outline: 3px solid #E1FFF1; outline-offset: -5px; }
 .foguete-chispas { display: none; }
