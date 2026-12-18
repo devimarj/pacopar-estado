@@ -1,0 +1,70 @@
+.foguete { display: none; }
+[data-pacopar="funciona"] :is(.objetos, .velero, .estela) { display: none; }
+[data-pacopar="funciona"]:not(.en-xogo) .foguete { display: block; }
+
+.foguete-boton {
+  display: block;
+  background: none;
+  border: 0;
+  border-radius: 2rem;
+  padding: 0;
+  cursor: pointer;
+}
+.foguete-boton svg { display: block; }
+.foguete-boton:focus-visible { outline: 3px solid #E1FFF1; outline-offset: -5px; }
+.foguete-chispas { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .foguete-despegue { animation: foguete-despegar 1.65s ease-out both; }
+  .foguete-voo { animation: foguete-voar 5.2s ease-in-out infinite; }
+  .foguete-lume {
+    transform-origin: -31px 0;
+    animation: foguete-lume .85s ease-in-out infinite alternate;
+  }
+  .foguete-fume { animation: foguete-fume 2.6s ease-out infinite; }
+  .foguete-aire { animation: foguete-aire 5.2s linear infinite; }
+  .foguete-aceleron .foguete-voo { animation: foguete-impulso 1.1s ease-in-out; }
+  .foguete-aceleron .foguete-lume { animation-name: foguete-lume-extra; }
+  .foguete-aceleron .foguete-chispas {
+    display: inline;
+    animation: foguete-fume 1.1s ease-out both;
+  }
+}
+
+@keyframes foguete-despegar {
+  from { opacity: 0; transform: translate(-43px, 30px) rotate(-17deg); }
+  30% { opacity: 1; }
+  65% { transform: translate(10px, -7px) rotate(-4deg); }
+  to { transform: none; }
+}
+@keyframes foguete-voar {
+  0%, 100% { transform: translate(-6px, 3px) rotate(-3deg); }
+  50% { transform: translate(6px, -4px) rotate(3deg); }
+}
+@keyframes foguete-lume {
+  from { transform: scaleX(.85); }
+  to { transform: scaleX(1.13) scaleY(.88); }
+}
+@keyframes foguete-lume-extra {
+  from { transform: scaleX(1.45) scaleY(1.3); }
+  to { transform: scaleX(1.85) scaleY(1.02); }
+}
+@keyframes foguete-fume {
+  from { opacity: .8; }
+  to { opacity: 0; transform: translate(-22px, 6px); }
+}
+@keyframes foguete-aire {
+  0% { opacity: 0; transform: translate(17px, -8px); }
+  25%, 65% { opacity: .8; }
+  100% { opacity: 0; transform: translate(-22px, 10px); }
+}
+@keyframes foguete-impulso {
+  0%, 100% { transform: none; }
+  15% { transform: translate(-6px, 4px) rotate(-7deg); }
+  40% { transform: translate(16px, -8px) rotate(4deg); }
+  65% { transform: translate(8px, -5px) rotate(-2deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .foguete :is(.foguete-lume, .foguete-fume, .foguete-aire, .foguete-chispas) { display: none; }
+}

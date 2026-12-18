@@ -151,6 +151,53 @@
   // Redondeado hacia abajo: 99,97 no sale como 100
   const pct = (p) => (Math.floor(p * 10) / 10).toFixed(1).replace(".", ",").replace(",0", "") + " %";
 
+  // Una barra por día de los últimos 90 (días del navegador): roja si hubo alguna caída, ámbar si hubo arreglos,
+  // verde si se miró y fue bien, apagada si aún no mirábamos. Tocando o pasando por una, abajo dice su día
+  function barras(ts, ahora) {
+    const COMO = {
+      funciona: ["sen caídas nin arranxos", "sin caídas ni arreglos"],
+      mantemento: ["con arranxos", "con arreglos"],
+      caido: ["con caídas", "con caídas"],
+      "sen-datos": ["aínda non mirabamos", "todavía no mirábamos"],
+    };
+    const fila = document.createElement("div");
+    fila.className = "estado-dias";
+    const detalle = document.createElement("p");
+    detalle.className = "estado-dia";
+    const hoxe = new Date(ahora);
+    hoxe.setHours(0, 0, 0, 0);
+    const conta = { caido: 0, mantemento: 0 };
+    for (let i = 89; i >= 0; i--) {
+      const ini = new Date(hoxe);
+      ini.setDate(hoxe.getDate() - i);
+      const fin = new Date(ini);
+      fin.setDate(ini.getDate() + 1);
+      const no = ts.filter(([, desde, hasta]) => desde < fin && hasta > ini).map(([estado]) => estado);
+      const tipo = ["caido", "mantemento", "funciona"].find((e) => no.includes(e)) || "sen-datos";
+      if (tipo in conta) conta[tipo]++;
+      const b = document.createElement("i");
+      b.className = tipo;
+      // El día al mediodía: la fecha sale en hora de Madrid
+      const [dgl, des] = fecha(ini.getTime() + DIA / 2).map((f) => f.split(",")[0]);
+      b.dataset.gl = `${i ? dgl : "Hoxe"}: ${COMO[tipo][0]}`;
+      b.dataset.es = `${i ? des : "Hoy"}: ${COMO[tipo][1]}`;
+      fila.append(b);
+    }
+    const resumo = [`Últimos 90 días: ${conta.caido} con caídas e ${conta.mantemento} con arranxos`,
+      `Últimos 90 días: ${conta.caido} con caídas y ${conta.mantemento} con arreglos`];
+    fila.setAttribute("role", "img");
+    fila.setAttribute("aria-label", t(...resumo));
+    detalle.textContent = t(...resumo);
+    const ver = (e) => {
+      const b = e.target.closest("i");
+      if (b) detalle.textContent = t(b.dataset.gl, b.dataset.es);
+    };
+    fila.addEventListener("pointerover", ver);
+    fila.addEventListener("pointerdown", ver);
+    fila.addEventListener("pointerleave", () => { detalle.textContent = t(...resumo); });
+    return [fila, detalle];
+  }
+
   // La página de espera de Caddy vuelve sola a Pacopar, pero como mucho una vez por minuto (aunque se recargue
   // otra página): si la página que falla sigue fallando con status.php bien, no se queda recargando sin parar
   function recargar() {
@@ -188,8 +235,14 @@
         "estado-aviso"));
     } else if (actual) {
       const [gl, es] = TEXTOS[actual];
-      // Desde cuándo: del historial, si está al día y dice lo mismo
-      if (h && !viejo && h.estado === actual) {
+      // Desde cuándo: del historial, si está al día y dice lo mismo. Funcionando, desde la última caída (o desde que
+      // empezamos a mirar): los arreglos no lo reinician
+      if (h && !viejo && h.estado === actual && actual === "funciona") {
+        let caida = h.cambios.length - 1;
+        while (caida >= 0 && h.cambios[caida].estado !== "caido") caida--;
+        const [dgl, des] = duracion(ahora - h.cambios[caida + 1].desde);
+        partes.push(linea(`${gl}, sen caídas desde hai ${dgl}`, `${es}, sin caídas desde hace ${des}`, "estado-funciona"));
+      } else if (h && !viejo && h.estado === actual) {
         const [dgl, des] = duracion(ahora - h.desde);
         partes.push(linea(`${gl} desde hai ${dgl}`, `${es} desde hace ${des}`, `estado-${actual}`));
       } else {
@@ -217,30 +270,50 @@
           }
           partes.push(linea(gl, es, "estado-uptime"));
         }
+        // Los arreglos de los últimos 30 días, aparte (con uno en curso ya lo dice la primera línea)
+        const arranxos = ts.filter(([estado, , hasta]) => estado === "mantemento" && hasta > ahora - 30 * DIA);
+        if (arranxos.length && actual !== "mantemento") {
+          const [, desde, hasta] = arranxos[arranxos.length - 1];
+          const [fgl, fes] = fecha(desde);
+          const [dgl, des] = duracion(hasta - desde);
+          const n = arranxos.length;
+          partes.push(n === 1
+            ? linea(`Un arranxo nos últimos 30 días: o ${fgl}, ${dgl}`, `Un arreglo en los últimos 30 días: el ${fes}, ${des}`)
+            : linea(`${n} arranxos nos últimos 30 días; o último, o ${fgl}, ${dgl}`,
+              `${n} arreglos en los últimos 30 días; el último, el ${fes}, ${des}`));
+        }
+        if (completo) partes.push(...barras(ts, ahora));
       }
       if (completo) {
         // Con el historial viejo, el último tramo acaba en la última comprobación: nada «en curso» inventado
         const fin = viejo ? h.comprobado : ahora;
-        const caidas = tramos(h, fin).filter(([estado]) => estado !== "funciona").reverse().slice(0, 10);
-        const lista = document.createElement("ul");
-        lista.className = "estado-caidas";
-        for (const [estado, desde, hasta] of caidas) {
-          const [fgl, fes] = fecha(desde);
-          const enCurso = !viejo && hasta === fin && actual === estado;
-          const [dgl, des] = duracion(hasta - desde);
-          const tipo = estado === "mantemento" ? ["en pausa por mantemento", "en pausa por mantenimiento"] : ["sen resposta", "sin respuesta"];
-          const li = document.createElement("li");
-          li.append(linea(
-            `${fgl}: ${tipo[0]}, ${enCurso ? "aínda segue" : dgl}`,
-            `${fes}: ${tipo[1]}, ${enCurso ? "todavía sigue" : des}`,
-          ));
-          lista.append(li);
-        }
-        if (caidas.length) {
-          partes.push(linea("Cando parou Pacopar", "Cuándo paró Pacopar", "estado-titulo"), lista);
+        const ts = tramos(h, fin);
+        // Las caídas y los arreglos, en listas separadas (los 10 últimos de cada)
+        const lista = (cual, tipo) => {
+          const ul = document.createElement("ul");
+          ul.className = "estado-caidas";
+          const sel = ts.filter(([estado]) => estado === cual).reverse().slice(0, 10);
+          for (const [estado, desde, hasta] of sel) {
+            const [fgl, fes] = fecha(desde);
+            const enCurso = !viejo && hasta === fin && actual === estado;
+            const [dgl, des] = duracion(hasta - desde);
+            const li = document.createElement("li");
+            li.append(linea(
+              `${fgl}: ${tipo[0]}, ${enCurso ? "aínda segue" : dgl}`,
+              `${fes}: ${tipo[1]}, ${enCurso ? "todavía sigue" : des}`,
+            ));
+            ul.append(li);
+          }
+          return sel.length ? ul : null;
+        };
+        const caidas = lista("caido", ["sen resposta", "sin respuesta"]);
+        if (caidas) {
+          partes.push(linea("Cando caeu Pacopar", "Cuándo se cayó Pacopar", "estado-titulo"), caidas);
         } else {
-          partes.push(linea("Non houbo paróns desde que empezamos a mirar", "No ha habido parones desde que empezamos a mirar", "estado-titulo"));
+          partes.push(linea("Non houbo caídas desde que empezamos a mirar", "No ha habido caídas desde que empezamos a mirar", "estado-titulo"));
         }
+        const arranxos = lista("mantemento", ["en pausa por mantemento", "en pausa por mantenimiento"]);
+        if (arranxos) partes.push(linea("Arranxos", "Arreglos", "estado-titulo"), arranxos);
       }
     }
     if (actual) document.body.dataset.pacopar = actual;
