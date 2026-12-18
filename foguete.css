@@ -1,4 +1,7 @@
 .foguete { display: none; }
+/* En estado.pacopar.es, mientras no se sabe el estado, ni velero ni objetos: si no, salen y al momento cambian al
+   cohete (en pacopar.es la página solo sale con Pacopar parado: ahí, el velero desde el principio) */
+.en-estado:not([data-pacopar]) :is(.objetos, .velero, .estela) { visibility: hidden; }
 [data-pacopar="funciona"] :is(.objetos, .velero, .estela) { display: none; }
 [data-pacopar="funciona"]:not(.en-xogo) .foguete { display: block; }
 
