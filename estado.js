@@ -42,6 +42,11 @@
     };
   })();
 
+  // Las pausas cortas de rutina no se cuentan como arreglos ni bajan el porcentaje (estado/README.md)
+  const RUTINA = /, 02:[0-2]\d$/;
+  const deRutina = (estado, desde, hasta) =>
+    estado === "mantemento" && hasta - desde < 2 * 3600000 && RUTINA.test(fecha(desde)[0]);
+
   function duracion(ms) {
     const min = Math.max(1, Math.round(ms / 60000));
     if (min < 60) return [`${min} min`, `${min} min`];
@@ -132,8 +137,8 @@
     return h.cambios.map((c, i) => [c.estado, c.desde, i + 1 < h.cambios.length ? h.cambios[i + 1].desde : fin]);
   }
 
-  // % del tiempo funcionando en los últimos «dias» (solo lo que cubre el historial; el mantenimiento cuenta como
-  // no disponible)
+  // % del tiempo funcionando en los últimos «dias» (solo lo que cubre el historial; los arreglos cuentan como
+  // no disponible y las pausas de rutina no)
   function disponible(ts, fin, dias) {
     const inicio = fin - dias * DIA;
     let total = 0;
@@ -142,7 +147,7 @@
       const d = Math.max(desde, inicio);
       if (hasta <= d) continue;
       total += hasta - d;
-      if (estado === "funciona") bien += hasta - d;
+      if (estado === "funciona" || deRutina(estado, desde, hasta)) bien += hasta - d;
     }
     if (total < 3600000) return null; // menos de una hora de datos: sin porcentaje
     return { p: (100 * bien) / total, cubre: total / DIA };
@@ -151,12 +156,12 @@
   // Redondeado hacia abajo: 99,97 no sale como 100
   const pct = (p) => (Math.floor(p * 10) / 10).toFixed(1).replace(".", ",").replace(",0", "") + " %";
 
-  // Una barra por día de los últimos 90 (días del navegador): roja si hubo alguna caída, ámbar si hubo arreglos,
-  // verde si se miró y fue bien, apagada si aún no mirábamos. Tocando o pasando por una, abajo dice su día
+  // Una barra por día de los últimos 90 (días del navegador): roja si hubo alguna caída, verde si
+  // no (los arreglos no la cambian), apagada si aún no mirábamos. Tocando o pasando por una, abajo dice
+  // su día, también si hubo arreglos
   function barras(ts, ahora) {
     const COMO = {
-      funciona: ["sen caídas nin arranxos", "sin caídas ni arreglos"],
-      mantemento: ["con arranxos", "con arreglos"],
+      funciona: ["sen caídas", "sin caídas"],
       caido: ["con caídas", "con caídas"],
       "sen-datos": ["aínda non mirabamos", "todavía no mirábamos"],
     };
@@ -166,25 +171,26 @@
     detalle.className = "estado-dia";
     const hoxe = new Date(ahora);
     hoxe.setHours(0, 0, 0, 0);
-    const conta = { caido: 0, mantemento: 0 };
+    let conCaidas = 0;
     for (let i = 89; i >= 0; i--) {
       const ini = new Date(hoxe);
       ini.setDate(hoxe.getDate() - i);
       const fin = new Date(ini);
       fin.setDate(ini.getDate() + 1);
-      const no = ts.filter(([, desde, hasta]) => desde < fin && hasta > ini).map(([estado]) => estado);
-      const tipo = ["caido", "mantemento", "funciona"].find((e) => no.includes(e)) || "sen-datos";
-      if (tipo in conta) conta[tipo]++;
+      const no = ts.filter(([, desde, hasta]) => desde < fin && hasta > ini);
+      const tipo = !no.length ? "sen-datos" : no.some(([estado]) => estado === "caido") ? "caido" : "funciona";
+      if (tipo === "caido") conCaidas++;
+      const arranxos = no.some((x) => x[0] === "mantemento" && !deRutina(...x));
       const b = document.createElement("i");
       b.className = tipo;
       // El día al mediodía: la fecha sale en hora de Madrid
       const [dgl, des] = fecha(ini.getTime() + DIA / 2).map((f) => f.split(",")[0]);
-      b.dataset.gl = `${i ? dgl : "Hoxe"}: ${COMO[tipo][0]}`;
-      b.dataset.es = `${i ? des : "Hoy"}: ${COMO[tipo][1]}`;
+      b.dataset.gl = `${i ? dgl : "Hoxe"}: ${COMO[tipo][0]}${arranxos ? ", con arranxos" : ""}`;
+      b.dataset.es = `${i ? des : "Hoy"}: ${COMO[tipo][1]}${arranxos ? ", con arreglos" : ""}`;
       fila.append(b);
     }
-    const resumo = [`Últimos 90 días: ${conta.caido} con caídas e ${conta.mantemento} con arranxos`,
-      `Últimos 90 días: ${conta.caido} con caídas y ${conta.mantemento} con arreglos`];
+    const resumo = conCaidas ? Array(2).fill(`Últimos 90 días: ${conCaidas} con caídas`)
+      : ["Últimos 90 días: ningún con caídas", "Últimos 90 días: ninguno con caídas"];
     fila.setAttribute("role", "img");
     fila.setAttribute("aria-label", t(...resumo));
     detalle.textContent = t(...resumo);
@@ -259,8 +265,9 @@
         const d30 = disponible(ts, ahora, 30);
         const d90 = completo ? disponible(ts, ahora, 90) : null;
         if (d30) {
-          const dias = Math.max(1, Math.round(d30.cubre));
-          const prazo = dias === 1 ? ["no último día", "en el último día"]
+          const dias = Math.round(d30.cubre);
+          const horas = Math.round(d30.cubre * 24);
+          const prazo = horas < 48 ? [`nas últimas ${horas} h`, `en las últimas ${horas} h`]
             : [`nos últimos ${dias} días`, `en los últimos ${dias} días`];
           let gl = `En marcha o ${pct(d30.p)} do tempo ${prazo[0]}`;
           let es = `En marcha el ${pct(d30.p)} del tiempo ${prazo[1]}`;
@@ -271,7 +278,7 @@
           partes.push(linea(gl, es, "estado-uptime"));
         }
         // Los arreglos de los últimos 30 días, aparte (con uno en curso ya lo dice la primera línea)
-        const arranxos = ts.filter(([estado, , hasta]) => estado === "mantemento" && hasta > ahora - 30 * DIA);
+        const arranxos = ts.filter((x) => x[0] === "mantemento" && x[2] > ahora - 30 * DIA && !deRutina(...x));
         if (arranxos.length && actual !== "mantemento") {
           const [, desde, hasta] = arranxos[arranxos.length - 1];
           const [fgl, fes] = fecha(desde);
@@ -292,7 +299,7 @@
         const lista = (cual, tipo) => {
           const ul = document.createElement("ul");
           ul.className = "estado-caidas";
-          const sel = ts.filter(([estado]) => estado === cual).reverse().slice(0, 10);
+          const sel = ts.filter((x) => x[0] === cual && !deRutina(...x)).reverse().slice(0, 10);
           for (const [estado, desde, hasta] of sel) {
             const [fgl, fes] = fecha(desde);
             const enCurso = !viejo && hasta === fin && actual === estado;
