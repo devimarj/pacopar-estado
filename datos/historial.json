@@ -1,7 +1,7 @@
 {
- "estado": "funciona",
- "desde": "2026-12-19T18:20:30Z",
- "comprobado": "2026-12-19T18:20:30Z",
+ "estado": "mantemento",
+ "desde": "2026-12-20T01:00:57Z",
+ "comprobado": "2026-12-20T01:00:57Z",
  "cambios": [
   {
    "estado": "funciona",
@@ -46,6 +46,10 @@
   {
    "estado": "funciona",
    "desde": "2026-12-19T18:20:30Z"
+  },
+  {
+   "estado": "mantemento",
+   "desde": "2026-12-20T01:00:57Z"
   }
  ]
 }
